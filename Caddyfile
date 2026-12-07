@@ -1,6 +1,10 @@
 # Replaces Railpack's default static-site Caddyfile.
-# Identical to the default except script-src adds 'unsafe-eval':
-# support.js (the page runtime) evaluates the page logic with new Function().
+# Differences from the default:
+# - script-src adds 'unsafe-eval': support.js (the page runtime) evaluates
+#   the page logic with new Function().
+# - HTML and JS are sent with Cache-Control: no-cache, so browsers check for
+#   a new version on every visit (a cheap 304 when nothing changed) instead
+#   of reusing a stale copy for days after a deploy.
 {
 	admin off
 	persist_config off
@@ -27,6 +31,9 @@
 		Content-Security-Policy "default-src 'self'; img-src 'self' data: https: *; style-src 'self' 'unsafe-inline' https: *; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: *; font-src 'self' data: https: *; connect-src 'self' https: *; media-src 'self' https: *; object-src 'none'; frame-src 'self' https: *;"
 		-Server
 	}
+
+	@revalidate path / *.html *.js
+	header @revalidate Cache-Control "no-cache"
 
 	root * .
 	encode gzip zstd
