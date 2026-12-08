@@ -2,6 +2,8 @@
 # Differences from the default:
 # - script-src adds 'unsafe-eval': support.js (the page runtime) evaluates
 #   the page logic with new Function().
+# - The ElevenLabs voice widget needs wss: (live audio socket) in connect-src
+#   and blob:/data: for its audio worklets and playback.
 # - HTML and JS are sent with Cache-Control: no-cache, so browsers check for
 #   a new version on every visit (a cheap 304 when nothing changed) instead
 #   of reusing a stale copy for days after a deploy.
@@ -28,7 +30,7 @@
 		X-XSS-Protection "1; mode=block"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
-		Content-Security-Policy "default-src 'self'; img-src 'self' data: https: *; style-src 'self' 'unsafe-inline' https: *; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: *; font-src 'self' data: https: *; connect-src 'self' https: *; media-src 'self' https: *; object-src 'none'; frame-src 'self' https: *;"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data: https: *; style-src 'self' 'unsafe-inline' https: *; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https: *; worker-src 'self' blob: data:; font-src 'self' data: https: *; connect-src 'self' https: wss: *; media-src 'self' blob: data: https: *; object-src 'none'; frame-src 'self' https: *;"
 		-Server
 	}
 
