@@ -14,7 +14,7 @@ export function startGallery(container, cards) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let cellW, cellH, cols, rows, tiles = [];
   let offX = 0, offY = 0, vx = 0, vy = 0, lastInput = performance.now(), hovering = false;
-  let press = null, raf = 0, last = performance.now(), resizeT;
+  let press = null, raf = 0, last = performance.now(), resizeT, justDragged = false;
 
   const hint = document.createElement('div');
   hint.className = 'hint'; hint.textContent = 'Drag to explore · click a tile';
@@ -99,7 +99,7 @@ export function startGallery(container, cards) {
     if (!press || e.pointerId !== press.id) return;
     if (!press.drag && isDrag(e.clientX - press.x0, e.clientY - press.y0)) {
       press.drag = true; container.classList.add('dragging');
-      container.setPointerCapture(e.pointerId);
+      try { container.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     }
     if (press.drag) {
       const dx = e.clientX - press.x, dy = e.clientY - press.y;
@@ -110,12 +110,17 @@ export function startGallery(container, cards) {
   const release = e => {
     if (!press || e.pointerId !== press.id) return;
     const p = press; press = null; container.classList.remove('dragging');
-    if (!p.drag && e.type === 'pointerup' && p.tile) open(p.tile);
+    justDragged = p.drag;   // the tile opens on the 'click' that follows, so a tap's click can't land on the new panel
     if (!p.drag || performance.now() - (p.moved || 0) > STILL_MS) vx = vy = 0;   // no fling after a pause
   };
   on(container, 'pointerup', release);
   on(container, 'pointercancel', release);
   on(container, 'dragstart', e => e.preventDefault());
+  on(container, 'click', e => {
+    const tile = e.target.closest('.tile');
+    if (justDragged) { justDragged = false; return; }
+    if (tile) open(tile);
+  });
 
   on(container, 'wheel', e => { e.preventDefault(); offX -= e.deltaX; offY -= e.deltaY; vx = vy = 0; touched(); }, { passive: false });
 

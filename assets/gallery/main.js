@@ -1,6 +1,7 @@
 // Entry point: view switch, brief form, assistant button; loads the gallery on demand.
 import { initBrief } from './brief.js';
 import { openAssistant } from './assistant.js';
+import { closePanel } from './panel.js';
 
 const root = document.documentElement;
 const toggle = document.getElementById('view-toggle');
@@ -37,6 +38,6 @@ document.addEventListener('viewchange', async e => {
 });
 
 initBrief(document.getElementById('contact'));
-document.getElementById('ask-ai-btn')?.addEventListener('click', openAssistant);
+document.getElementById('ask-ai-btn')?.addEventListener('click', () => { closePanel(); openAssistant(); });   // the open panel would make the widget inert
 toggle.addEventListener('click', () => setMode(currentMode() === 'gallery' ? 'list' : 'gallery'));
 setMode(currentMode());
