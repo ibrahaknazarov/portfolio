@@ -4,7 +4,7 @@
 #   the page logic with new Function().
 # - The ElevenLabs voice widget needs wss: (live audio socket) in connect-src
 #   and blob:/data: for its audio worklets and playback.
-# - HTML and JS are sent with Cache-Control: no-cache, so browsers check for
+# - HTML, JS and CSS are sent with Cache-Control: no-cache, so browsers check for
 #   a new version on every visit (a cheap 304 when nothing changed) instead
 #   of reusing a stale copy for days after a deploy.
 {
@@ -34,7 +34,7 @@
 		-Server
 	}
 
-	@revalidate path / *.html *.js
+	@revalidate path / *.html *.js *.css
 	header @revalidate Cache-Control "no-cache"
 
 	root * .
@@ -42,7 +42,7 @@
 	try_files {path} {path}.html {path}/index.html
 
 	file_server {
-		hide .git .env* .claude .DS_Store Caddyfile
+		hide .git .env* .claude .DS_Store Caddyfile tests docs .superpowers
 	}
 
 	handle_errors {
